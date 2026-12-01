@@ -76,4 +76,6 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px sol
 .fbreply{margin:8px 0 0;padding:10px 12px;background:#E4EDF8;border-radius:10px;white-space:pre-wrap;font-size:15px}
 .linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;font-size:15px;font-weight:400;padding:8px 0;width:auto;margin-top:10px;min-height:44px}
 @media (min-width:900px){.fbcols{grid-template-columns:62fr 38fr}.fbcols #fbMineBox{margin-top:16px!important}}
-.check.need{outline:2px solid var(--red);outline-offset:4px;border-radius:6px}
+.check.need{outline:2px solid var(--red);outline-offset:4px;border-radius:6px;background:rgba(200,60,50,.07);animation:wf-shake .4s}
+@keyframes wf-shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.check.need{animation:none}}

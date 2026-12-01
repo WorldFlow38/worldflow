@@ -67,7 +67,7 @@ function showTeaser() { if (!teaserData) return; $('teaserTitle').textContent = 
 async function loadTeaser() { try { const { data } = await sb.rpc('today_teaser', { p_lang: WF_LANG }); teaserData = data && data[0]; showTeaser(); } catch (_) {} }
 window.onLangChange = loadTeaser; loadTeaser();
 const agreed = () => { if ($('agree').checked) { store.set('wf_consent','1'); return true; }
-  say($('m0'), t('needAgree'), 'err'); $('agreeBox').classList.add('need');
+  say($('m0'), t('needAgree'), 'err'); const bx = $('agreeBox'); bx.classList.remove('need'); void bx.offsetWidth; bx.classList.add('need');
   $('agreeBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('agree').focus({ preventScroll: true }); return false; };
 $('agree').onchange = () => { if ($('agree').checked) { say($('m0'), ''); $('agreeBox').classList.remove('need'); } };
 const goAccount = () => location.href = 'account.html';
