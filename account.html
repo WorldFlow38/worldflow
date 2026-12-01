@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+<title>World Flow</title><meta name="robots" content="noindex">
+</head><body data-title="acctKicker"><div class="wrap wide">
+<div class="top"><div class="kicker" data-i18n="acctKicker"></div><a href="#" id="langSwitch">English</a></div>
+<main>
+<h1 id="hello" data-i18n="loading" tabindex="-1"></h1>
+<div class="cols">
+<section class="card hidden" id="box">
+  <dl style="margin:0">
+  <div class="row"><dt data-i18n="email"></dt><dd style="margin:0;font-weight:700" id="em"></dd></div>
+  <div class="row"><dt data-i18n="status"></dt><dd style="margin:0;font-weight:700" id="st"></dd></div>
+  <div class="row" id="plRow" hidden><dt data-i18n="plan"></dt><dd style="margin:0;font-weight:700" id="pl"></dd></div>
+  <div class="row" style="border:0;align-items:center"><dt><label for="bl" style="margin:0;font-weight:400" data-i18n="lang"></label></dt>
+    <dd style="margin:0"><select id="bl" style="font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff"></select></dd></div>
+  </dl>
+  <button id="toggle" class="ghost" type="button"></button>
+  <button id="stop" class="ghost" type="button" style="margin-top:10px" data-i18n="stop"></button>
+  <div class="msg" id="m" role="status" aria-live="polite"></div>
+</section>
+<section class="card hidden" id="share" style="margin-top:16px" aria-labelledby="it">
+  <h2 id="it" style="font-size:18px;margin:0" data-i18n="invTitle"></h2>
+  <p style="margin:6px 0 12px;font-size:15px" id="inv"></p>
+  <div class="copy"><input id="link" readonly data-i18n-label="inviteLabel"><button id="cp" type="button" data-i18n="copy"></button></div>
+</section>
+</div>
+<div class="cols fbcols">
+<section class="card hidden" id="fb" style="margin-top:16px" aria-labelledby="ft">
+  <h2 id="ft" style="font-size:18px;margin:0" data-i18n="fbTitle"></h2>
+  <p style="margin:6px 0 12px;font-size:15px" data-i18n="fbLead"></p>
+  <label for="fbText" class="sr-only" data-i18n="fbLabel"></label>
+  <textarea id="fbText" rows="4" maxlength="1000"></textarea>
+  <button id="fbSend" type="button" data-i18n="fbSend"></button>
+  <div class="msg" id="fm" role="status" aria-live="polite"></div>
+</section>
+<section class="card hidden" id="fbMineBox" style="margin-top:16px" aria-labelledby="fmt">
+  <h2 id="fmt" style="font-size:18px;margin:0 0 6px" data-i18n="fbMine"></h2>
+  <ul id="fbList" class="fblist"></ul>
+</section>
+</div>
+<p style="margin-top:22px"><a href="#" id="out" data-i18n="logout"></a></p>
+<details class="del" id="delBox"><summary data-i18n="delTitle"></summary>
+  <p data-i18n="delWarn"></p>
+  <button id="delAsk" type="button" class="ghost" data-i18n="delBtn"></button>
+  <div id="delStep" class="hidden"><button id="delYes" type="button" class="danger" data-i18n="delConfirm"></button><button id="delNo" type="button" class="ghost" data-i18n="delCancel"></button></div>
+  <div class="msg" id="dm" role="status" aria-live="polite"></div>
+</details>
+</main>
+<footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a></footer>
+</div>
+<script src="vendor/supabase-2.45.4.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+let me = null;
+$('bl').innerHTML = Object.entries(WF_LANGS).map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
+function render() {
+  if (!me) return;
+  delete $('hello').dataset.i18n; $('hello').textContent = t('hello', me.name);
+  $('em').textContent = me.email; $('st').textContent = t('st_' + me.status);
+  $('pl').textContent = me.plan === 'comp' ? t('plan_comp') : me.plan === 'paid' ? t('plan_paid') : t('free'); $('bl').value = me.lang;
+  $('toggle').textContent = me.status === 'active' ? t('pause') : t('resume');
+  $('toggle').classList.toggle('hidden', me.status === 'waitlist');
+  if (me.status === 'waitlist') say($('m'), t('waitNote'));
+  $('stop').classList.toggle('hidden', me.status === 'unsubscribed');
+  $('inv').innerHTML = t('invCount', Number(me.invites) || 0);
+  renderFb();
+}
+// 의견: 글은 textContent로만 넣는다 (HTML로 해석하지 않음)
+let myFb = [];
+function renderFb() {
+  $('fbMineBox').classList.toggle('hidden', !myFb.length);
+  const ul = $('fbList'); ul.textContent = '';
+  for (const f of myFb) {
+    const li = document.createElement('li');
+    const meta = document.createElement('div'); meta.className = 'fbmeta';
+    meta.textContent = new Date(f.created_at).toLocaleDateString(WF_LANG === 'ko' ? 'ko-KR' : 'en-US') + ' · ' + (f.applied ? t('fbApplied') : f.reply ? t('fbReply') + ' ✉️' : t('fbWaiting'));
+    const msg = document.createElement('p'); msg.className = 'fbmsg'; msg.textContent = f.message;
+    li.append(meta, msg);
+    if (f.reply) { const r = document.createElement('p'); r.className = 'fbreply'; r.textContent = f.reply; li.append(r); }
+    ul.append(li);
+  }
+}
+async function loadFb() { const { data } = await sb.rpc('my_feedback'); myFb = data || []; renderFb(); }
+$('fbSend').onclick = async () => {
+  const v = $('fbText').value.trim();
+  if (v.length < 2) { say($('fm'), t('fbShort'), 'err'); $('fbText').focus(); return; }
+  $('fbSend').disabled = true;
+  const { data, error } = await sb.rpc('send_feedback', { p_message: v });
+  $('fbSend').disabled = false;
+  if (error || (data !== 'ok' && data !== 'limit')) { say($('fm'), t('retry'), 'err'); return; }
+  if (data === 'limit') { say($('fm'), t('fbLimit'), 'err'); return; }
+  $('fbText').value = ''; say($('fm'), t('fbOk'), 'ok'); loadFb();
+};
+window.onLangChange = render;
+async function load() {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) { location.href = 'index.html'; return; }
+  await sb.rpc('finish_signup', { p_ref: store.get('wf_ref'), p_consent: store.get('wf_consent') === '1', p_lang: WF_LANG, p_device_lang: (navigator.languages && navigator.languages[0]) || navigator.language || null, p_source: store.get('wf_src') });
+  // 가입 직후 1번만: 최신 브리핑 환영 메일 (서버가 중복을 막아요)
+  try { sb.functions.invoke('welcome').catch(() => {}); } catch (_) {}
+  const { data, error } = await sb.rpc('my_member');
+  if (error || !data || !data.length) { $('hello').textContent = t('loadErr'); return; }
+  me = data[0];
+  $('link').value = new URL('index.html?ref=' + me.ref_code, location.href).href;
+  $('box').classList.remove('hidden'); $('share').classList.remove('hidden'); $('fb').classList.remove('hidden');
+  render(); loadFb();
+  if (!me.consented) say($('m'), t('noConsent'), 'err');
+}
+async function setStatus(st) {
+  const { error } = await sb.rpc('set_status', { p_status: st });
+  if (error) { say($('m'), t('retry'), 'err'); return; }
+  await load(); say($('m'), t('ok_' + st), 'ok');
+}
+$('toggle').onclick = () => setStatus(me.status === 'active' ? 'paused' : 'active');
+$('stop').onclick = () => setStatus('unsubscribed');
+$('bl').onchange = async () => { const { error } = await sb.rpc('set_lang', { p_lang: $('bl').value }); if (!error) { me.lang = $('bl').value; if (WF_T[me.lang] && me.lang !== WF_LANG) switchLang(me.lang); } else say($('m'), t('retry'), 'err'); };
+$('cp').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('cp').textContent = t('copied'); } catch(_) { $('link').select(); } };
+$('out').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; };
+$('plRow').hidden = !C.SHOW_PLAN;
+$('delAsk').onclick = () => { $('delAsk').classList.add('hidden'); $('delStep').classList.remove('hidden'); $('delNo').focus(); };
+$('delNo').onclick = () => { $('delStep').classList.add('hidden'); $('delAsk').classList.remove('hidden'); $('delAsk').focus(); };
+$('delYes').onclick = async () => {
+  $('delYes').disabled = true;
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) { say($('dm'), t('retry'), 'err'); $('delYes').disabled = false; return; }
+  await sb.auth.signOut();
+  document.querySelector('main').innerHTML = '<h1 tabindex="-1" id="bye"></h1>';
+  $('bye').textContent = t('delDone'); $('bye').focus();
+};
+load();
+</script>
+</body></html>

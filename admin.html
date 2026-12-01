@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Flow · 어드민</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.css">
+<style>
+.wrap.adm{max-width:1200px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px;margin:0 0 18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px}.stat span{font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.tools input{flex:1;min-width:200px}.tools button{width:auto;margin:0;padding:0 18px;font-size:15px}
+.mem{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px}
+.mem h3{margin:0;font-size:16px;word-break:break-all}.mem .sub{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.mem .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mem select,.mem input{font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.mem .note{grid-column:1/-1}
+.mem .save{grid-column:1/-1;margin:0;min-height:44px;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px;background:#EEEBE5;color:#23262B}
+.fbgrid{display:grid;gap:18px;margin:8px 0 0}
+.fbgrid h2,.adm h2{font-size:18px;margin:0 0 10px}
+.fbhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fbn{display:inline-block;min-width:24px;padding:0 8px;border-radius:999px;background:#FAE5E0;color:#8E2F20;font-size:14px;text-align:center}
+.fbi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px}
+.fbi .sub{font-size:13px;color:var(--muted)}.fbi .fbmsg{margin:6px 0 8px}
+.fbi textarea{font-size:15px}.fbi .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fbi .row2 button{width:auto;margin:0;min-height:44px;padding:0 18px;font-size:15px}.fbi .row2 .check{margin:0;font-size:14px}
+.rtt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.rtt th,.rtt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rtt .n{text-align:right;white-space:nowrap}
+.rtt ul{margin:0;padding-left:16px;color:var(--muted)}
+.tag.comp{background:#FBF2D9;color:#6E520B}.tag.paid{background:#E4EDF8;color:#1F4A80}.tag.unsubscribed{background:#FAE5E0;color:#8E2F20}
+@media (min-width:640px){.mem .ctl{grid-template-columns:1fr 1fr 2fr auto}.mem .note{grid-column:auto}.mem .save{grid-column:auto;width:auto;padding:0 18px}}
+@media (min-width:1000px){
+  .wrap{padding-left:32px;padding-right:32px}
+  .stats{grid-template-columns:repeat(8,1fr)}
+  .tools input{max-width:520px}
+  .mem{display:grid;grid-template-columns:38fr 62fr;gap:24px;align-items:center;padding:12px 16px;margin:0;border-radius:0;border-top:0}
+  .mem:first-child{border-top:1px solid var(--line);border-radius:12px 12px 0 0}.mem:last-child{border-radius:0 0 12px 12px}
+  .mem .sub{margin:2px 0 0}
+  .fbgrid{grid-template-columns:62fr 38fr;align-items:start}
+}
+</style>
+</head><body><div class="wrap wide adm">
+<div class="top"><div class="kicker">WORLD FLOW · 어드민</div><a href="account.html">내 계정</a></div>
+<main>
+<h1 id="h" tabindex="-1">불러오는 중이에요…</h1>
+<div id="app" class="hidden">
+  <section class="stats" id="stats" aria-label="회원 현황"></section>
+  <p class="fine" id="langs" style="margin:-6px 0 10px"></p>
+  <div class="fbgrid">
+  <section aria-labelledby="fbh">
+    <div class="fbhead"><h2 id="fbh">독자 의견 <span id="fbN" class="fbn"></span></h2>
+      <label class="check" style="margin:0"><input type="checkbox" id="fbOpen" checked> 처리 안 한 것만</label></div>
+    <div id="fbList"></div>
+  </section>
+  <section aria-labelledby="rth">
+    <h2 id="rth">브리핑 평가 (최근 14일)</h2>
+    <div id="rt"></div>
+  </section>
+  </div>
+  <h2 style="margin-top:26px">회원</h2>
+  <div class="tools"><label for="cap" style="margin:auto 0;font-weight:600;font-size:14px">정원 (넘으면 대기 명단)</label><input id="cap" type="number" min="0" max="100000" style="max-width:120px;flex:none;min-width:0"><button id="capSave" type="button" class="ghost">정원 저장</button></div>
+  <div class="tools">
+    <label for="q" class="sr-only">검색</label>
+    <input id="q" type="search" placeholder="이메일·이름·메모로 찾기">
+    <button id="find" type="button">찾기</button>
+    <button id="csv" type="button" class="ghost">CSV 내려받기</button>
+  </div>
+  <div class="msg" id="m" role="status" aria-live="polite"></div>
+  <section id="list" aria-label="회원 목록"></section>
+</div>
+</main>
+</div>
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+const ST = { active:'받는 중', paused:'멈춤', unsubscribed:'수신거부', waitlist:'대기' };
+const PL = { free:'무료', comp:'평생 무료', paid:'유료' };
+const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let rows = [];
+
+async function boot() {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) { location.href = 'index.html'; return; }
+  const { data: ok } = await sb.rpc('is_admin');
+  if (!ok) { $('h').textContent = '어드민 권한이 없는 계정이에요'; return; }
+  $('h').textContent = '회원 관리'; $('app').classList.remove('hidden');
+  await Promise.all([stats(), list(), fbLoad(), rtLoad()]);
+}
+// 독자 의견: 1:1 답장(메일로 감) + 반영함 표시(다음 브리핑에 한 줄로 알림)
+let fbs = [];
+async function fbLoad() {
+  const { data, error } = await sb.rpc('admin_feedback', { p_only_open: $('fbOpen').checked });
+  if (error) { $('fbList').innerHTML = '<p>의견을 못 불러왔어요.</p>'; return; }
+  fbs = data || [];
+  const open = fbs.filter(f => !f.replied_at).length;
+  $('fbN').textContent = open ? open : ''; $('fbN').hidden = !open;
+  $('fbList').innerHTML = fbs.length ? fbs.map(f => `
+  <article class="fbi" data-id="${f.id}">
+    <div class="sub">${E(f.name || '')} ${E(f.email || '(탈퇴한 회원)')} · ${new Date(f.created_at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+    <p class="fbmsg">${E(f.message)}</p>
+    ${f.reply ? `<p class="fbreply">↩︎ ${E(f.reply)}</p>` : `
+    <label class="sr-only" for="r-${f.id}">답장</label>
+    <textarea id="r-${f.id}" rows="3" maxlength="3000" placeholder="답장을 쓰면 이 회원에게 메일로 가요 (안 써도 돼요)"></textarea>`}
+    <div class="row2">
+      ${f.reply ? '' : '<button type="button" class="send">답장 보내기</button>'}
+      <label class="check"><input type="checkbox" class="applied" ${f.applied ? 'checked' : ''}> 반영함 (다음 브리핑에 한 줄로 알려요)</label>
+    </div>
+  </article>`).join('') : '<p class="fine">처리할 의견이 없어요.</p>';
+}
+$('fbOpen').onchange = fbLoad;
+$('fbList').addEventListener('click', async e => {
+  if (!e.target.classList.contains('send')) return;
+  const box = e.target.closest('.fbi'), id = Number(box.dataset.id), reply = box.querySelector('textarea').value.trim();
+  if (reply.length < 2) { say($('m'), '답장을 먼저 써 주세요.', 'err'); box.querySelector('textarea').focus(); return; }
+  e.target.disabled = true; e.target.textContent = '보내는 중…';
+  let ok = false;
+  try { const { data } = await sb.functions.invoke('admin-reply', { body: { id, reply } }); ok = !!(data && data.ok); } catch (_) {}
+  say($('m'), ok ? '답장을 메일로 보냈어요.' : '답장을 보내지 못했어요. Gmail 설정을 확인해 주세요.', ok ? 'ok' : 'err');
+  if (ok) fbLoad(); else { e.target.disabled = false; e.target.textContent = '답장 보내기'; }
+});
+$('fbList').addEventListener('change', async e => {
+  if (!e.target.classList.contains('applied')) return;
+  const id = Number(e.target.closest('.fbi').dataset.id);
+  const { error } = await sb.rpc('admin_mark_applied', { p_id: id, p_applied: e.target.checked });
+  say($('m'), error ? '저장하지 못했어요.' : (e.target.checked ? '반영함으로 표시했어요. 다음 브리핑 "달라진 점"에 한 줄로 알려요.' : '반영 표시를 풀었어요.'), error ? 'err' : 'ok');
+});
+async function rtLoad() {
+  const { data, error } = await sb.rpc('admin_ratings', { p_days: 14 });
+  if (error) { $('rt').innerHTML = '<p>평가를 못 불러왔어요.</p>'; return; }
+  if (!data || !data.length) { $('rt').innerHTML = '<p class="fine">아직 평가가 없어요. 메일 하단 👍/👎 버튼으로 쌓여요.</p>'; return; }
+  $('rt').innerHTML = `<table class="rtt"><thead><tr><th scope="col">날짜</th><th scope="col">언어</th><th scope="col" class="n">👍</th><th scope="col" class="n">👎</th></tr></thead><tbody>` +
+    data.map(r => `<tr><td>${E(r.day)}</td><td>${E(r.lang)}</td><td class="n">${r.up}</td><td class="n">${r.down}</td></tr>` +
+      (r.comments && r.comments.length ? `<tr><td colspan="4"><ul>${r.comments.map(c => `<li>${E(c)}</li>`).join('')}</ul></td></tr>` : '')).join('') + '</tbody></table>';
+}
+async function stats() {
+  const { data: d, error } = await sb.rpc('admin_stats'); if (error) return;
+  const cards = [['정원 사용', d.seats + ' / ' + d.cap], ['받는 중', d.active], ['대기', d.waitlist], ['최근 7일 가입', d.new7d], ['평생 무료', d.comp], ['멈춤', d.paused], ['수신거부', d.unsub], ['전체', d.total]];
+  $('cap').value = d.cap;
+  $('stats').innerHTML = cards.map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  const bl = Object.entries(d.by_lang || {}).map(([k, v]) => `${k} ${v}`).join(' · ');
+  const ol = Object.entries(d.other_device_langs || {}).map(([k, v]) => `${k} ${v}`).join(' · ');
+  const bs = Object.entries(d.by_source || {}).map(([k, v]) => `${k} ${v}`).join(' · ');
+  $('langs').textContent = '가입 경로: ' + (bs || '-') + '  |  받는 중 언어: ' + (bl || '-') + '  |  지원 안 하는 기기 언어: ' + (ol || '없음');
+}
+async function list() {
+  const { data, error } = await sb.rpc('admin_members', { p_search: $('q').value.trim() || null });
+  if (error) { say($('m'), '목록을 못 불러왔어요.', 'err'); return; }
+  rows = data;
+  $('list').innerHTML = rows.length ? rows.map(r => `
+  <article class="mem" data-id="${r.id}">
+    <div class="info"><h3>${E(r.name || '(이름 없음)')} · ${E(r.email)}</h3>
+    <div class="sub"><span class="tag ${r.plan}">${PL[r.plan]}</span><span class="tag ${r.status}">${ST[r.status]}</span>
+      ${E(r.lang)}${r.device_lang ? ' (기기 ' + E(r.device_lang) + ')' : ''} · 가입 ${new Date(r.created_at).toLocaleDateString('ko-KR')}
+      · 초대 ${r.invites}명${r.invited_by ? ' · 초대한 사람 ' + E(r.invited_by) : ''}${r.consented ? '' : ' · ⚠️ 동의 기록 없음'}</div></div>
+    <div class="ctl">
+      <label class="sr-only" for="p-${r.id}">등급</label>
+      <select id="p-${r.id}" class="plan" ${r.plan === 'paid' ? 'disabled' : ''}>
+        <option value="free" ${r.plan === 'free' ? 'selected' : ''}>무료</option>
+        <option value="comp" ${r.plan === 'comp' ? 'selected' : ''}>평생 무료</option>
+        ${r.plan === 'paid' ? '<option value="paid" selected>유료 (결제로만 변경)</option>' : ''}
+      </select>
+      <label class="sr-only" for="s-${r.id}">상태</label>
+      <select id="s-${r.id}" class="status">
+        <option value="active" ${r.status === 'active' ? 'selected' : ''} ${r.status === 'unsubscribed' ? 'disabled' : ''}>받는 중</option>
+        ${r.status === 'waitlist' ? '<option value="waitlist" selected>대기</option>' : ''}
+        <option value="paused" ${r.status === 'paused' ? 'selected' : ''}>멈춤</option>
+        <option value="unsubscribed" ${r.status === 'unsubscribed' ? 'selected' : ''}>수신거부</option>
+      </select>
+      <label class="sr-only" for="n-${r.id}">메모</label>
+      <input id="n-${r.id}" class="note" maxlength="200" placeholder="메모 (예: 대학 친구)" value="${E(r.note)}">
+      <button class="save" type="button">저장</button>
+    </div>
+  </article>`).join('') : '<p>회원이 없어요.</p>';
+}
+$('list').addEventListener('click', async e => {
+  if (!e.target.classList.contains('save')) return;
+  const box = e.target.closest('.mem'), id = box.dataset.id, r = rows.find(x => x.id === id);
+  const plan = box.querySelector('.plan').value, status = box.querySelector('.status').value, note = box.querySelector('.note').value;
+  const { data, error } = await sb.rpc('admin_update', { p_id: id,
+    p_plan: plan !== r.plan && plan !== 'paid' ? plan : null,
+    p_status: status !== r.status ? status : null,
+    p_note: note !== (r.note || '') ? note : null });
+  if (error || data !== 'ok') { say($('m'), data === 'cannot re-activate an unsubscribed member' ? '수신거부한 회원은 본인이 다시 가입해야만 받을 수 있어요.' : '저장하지 못했어요.', 'err'); return; }
+  say($('m'), (r.email) + ' 저장했어요.', 'ok'); await Promise.all([stats(), list()]);
+});
+$('find').onclick = list;
+$('capSave').onclick = async () => { const { error } = await sb.rpc('admin_set_cap', { p_cap: Number($('cap').value) }); say($('m'), error ? '정원을 저장하지 못했어요.' : '정원을 저장했어요. 대기 중인 사람은 "받는 중"으로 바꿔서 올려 주세요.', error ? 'err' : 'ok'); stats(); };
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') list(); });
+$('csv').onclick = async () => {
+  const { data } = await sb.rpc('admin_members', { p_search: null });
+  const head = ['email','name','status','plan','lang','device_lang','invites','invited_by','note','created_at','consented'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = '﻿' + [head.join(',')].concat((data || []).map(r => head.map(h => q(r[h])).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'worldflow-members-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+};
+boot();
+</script>
+</body></html>

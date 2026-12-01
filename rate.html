@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+<title>World Flow</title><meta name="robots" content="noindex">
+</head><body data-title="rateKicker"><div class="wrap">
+<div class="top"><div class="kicker" data-i18n="rateKicker"></div><a href="#" id="langSwitch">English</a></div>
+<main>
+<h1 id="h" data-i18n="rateSaving" tabindex="-1"></h1>
+<div id="more" class="hidden">
+  <label for="c" id="ask"></label>
+  <textarea id="c" rows="3" maxlength="500"></textarea>
+  <button id="send" type="button" data-i18n="rateSend"></button>
+  <p class="msg" id="m" role="status" aria-live="polite"></p>
+  <button id="flip" type="button" class="linkbtn"></button>
+</div>
+<p style="margin-top:22px"><a href="account.html" data-i18n="fbTitle"></a></p>
+</main>
+<footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a></footer>
+</div>
+<script src="config.js"></script>
+<script>
+// 메일의 👍/👎 링크: ?t=토큰&d=날짜&s=1|-1. 열리면 바로 기록하고, 원하면 한 줄 의견을 더 받는다.
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const tk = q.get('t') || '', day = q.get('d') || '';
+let score = q.get('s') === '-1' ? -1 : 1;
+const okInput = /^[0-9a-f-]{36}$/i.test(tk) && /^\d{4}-\d{2}-\d{2}$/.test(day) && ['1','-1'].includes(q.get('s'));
+async function rate(comment) {
+  const c = window.WF_CONFIG;
+  const r = await fetch(c.SUPABASE_URL + '/rest/v1/rpc/rate_briefing', { method:'POST',
+    headers:{ 'Content-Type':'application/json', apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer '+c.SUPABASE_ANON_KEY },
+    body: JSON.stringify({ p_token: tk, p_day: day, p_score: score, p_comment: comment || null }) });
+  if (!r.ok) throw 0; const v = await r.json(); if (v !== 'ok') throw 0;
+}
+function paint() {
+  const h = $('h'); h.dataset.i18n = score > 0 ? 'rateUp' : 'rateDown';
+  $('ask').dataset.i18n = score > 0 ? 'rateAskUp' : 'rateAskDown';
+  $('flip').dataset.i18n = score > 0 ? 'rateFlipDown' : 'rateFlipUp';
+  applyLang();
+}
+window.onLangChange = () => { if (!$('more').classList.contains('hidden')) paint(); };
+async function start() {
+  if (!okInput) { $('h').dataset.i18n = 'unBad'; applyLang(); return; }
+  try { await rate(); paint(); $('more').classList.remove('hidden'); $('h').focus(); }
+  catch (_) { $('h').dataset.i18n = 'unErr'; applyLang(); }
+}
+$('send').onclick = async () => {
+  const v = $('c').value.trim(); if (v.length < 2) { $('c').focus(); return; }
+  $('send').disabled = true;
+  try { await rate(v); $('c').value = ''; $('m').className = 'msg ok'; $('m').textContent = t('rateThanks'); }
+  catch (_) { $('m').className = 'msg err'; $('m').textContent = t('retry'); }
+  $('send').disabled = false;
+};
+$('flip').onclick = async () => { score = -score; try { await rate(); paint(); $('h').focus(); } catch (_) { score = -score; } };
+document.addEventListener('DOMContentLoaded', start);
+</script>
+</body></html>

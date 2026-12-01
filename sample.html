@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Flow · Sample</title>
+<meta name="description" content="A real World Flow briefing, exactly as it arrived. 실제로 보낸 World Flow 브리핑 샘플.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="World Flow">
+<meta property="og:title" content="World Flow · 세상의 흐름을 매일 한 편의 이야기로">
+<meta property="og:description" content="미국 장 마감 뒤 금리·달러·원자재·정책을 5분 이야기로. Why the world moves the way it does, one story a day. Free.">
+<meta property="og:image" content="https://worldflow38.github.io/worldflow/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://worldflow38.github.io/worldflow/"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+</head><body data-title="sampleKicker"><div class="wrap" style="max-width:680px">
+<div class="top"><div class="kicker" data-i18n="sampleKicker"></div><a href="#" id="langSwitch">English</a></div>
+<main>
+<p class="lead" id="note" role="status" aria-live="polite" data-i18n="sampleLoading"></p>
+<article id="mail" aria-label="Sample briefing"></article>
+</main>
+<div class="cta-bar"><a id="join" href="index.html" data-i18n="ctaJoin"></a></div>
+<footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a></footer>
+</div>
+<script src="vendor/supabase-2.45.4.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+$('join').href = 'index.html' + location.search;
+async function load() {
+  const note = $('note'); delete note.dataset.i18n;
+  try {
+    const { data } = await sb.rpc('sample_briefing', { p_lang: WF_LANG });
+    const b = data && data[0];
+    if (!b) { note.textContent = t('sampleNone'); $('mail').innerHTML = ''; return; }
+    const day = new Date(b.day + 'T12:00:00Z').toLocaleDateString(WF_LANG === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+    note.textContent = t('sampleNote', day);
+    const doc = new DOMParser().parseFromString(b.html, 'text/html');
+    doc.querySelectorAll('script,iframe,object,embed,form').forEach(n => n.remove());   // 메일 HTML에는 원래 없지만 한 번 더 걸러요
+    doc.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+    $('mail').innerHTML = doc.body.innerHTML;
+  } catch (_) { note.textContent = t('sampleNone'); }
+}
+window.onLangChange = load; load();
+</script>
+</body></html>

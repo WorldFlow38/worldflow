@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+<title>World Flow</title><meta name="robots" content="noindex">
+</head><body data-title="unBtn"><div class="wrap">
+<div class="top"><div class="kicker">WORLD FLOW</div><a href="#" id="langSwitch">English</a></div>
+<main>
+<h1 id="h" data-i18n="unTitle" tabindex="-1"></h1>
+<p class="lead" id="p" data-i18n="unLead" role="status" aria-live="polite"></p>
+<button id="go" style="max-width:320px" data-i18n="unBtn"></button>
+<p style="margin-top:22px"><a href="index.html" data-i18n="resub"></a></p>
+</main>
+<footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a></footer>
+</div>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const show = (hk, pk) => { const h=$('h'), p=$('p'); h.dataset.i18n=hk; p.dataset.i18n=pk; applyLang(); h.focus(); };
+$('go').addEventListener('click', async () => {
+  const tk = new URLSearchParams(location.search).get('t'); $('go').remove();
+  if (!/^[0-9a-f-]{36}$/i.test(tk || '')) return show('unBad','unBadLead');
+  try {
+    const c = window.WF_CONFIG;
+    const r = await fetch(c.SUPABASE_URL + '/rest/v1/rpc/unsubscribe', { method:'POST',
+      headers:{ 'Content-Type':'application/json', apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer '+c.SUPABASE_ANON_KEY },
+      body: JSON.stringify({ p_token: tk }) });
+    if (!r.ok) throw 0; show('unDone','unDoneLead');
+  } catch(_) { show('unErr','unErrLead'); }
+});
+</script>
+</body></html>
