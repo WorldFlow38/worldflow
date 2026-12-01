@@ -38,7 +38,7 @@
   <ul id="fbList" class="fblist"></ul>
 </section>
 </div>
-<p style="margin-top:22px"><a href="#" id="out" data-i18n="logout"></a></p>
+<p style="margin-top:22px"><a href="admin.html" id="adminLink" class="hidden" style="margin-right:16px">어드민 · Admin</a><a href="#" id="out" data-i18n="logout"></a></p>
 <details class="del" id="delBox"><summary data-i18n="delTitle"></summary>
   <p data-i18n="delWarn"></p>
   <button id="delAsk" type="button" class="ghost" data-i18n="delBtn"></button>
@@ -114,6 +114,7 @@ $('toggle').onclick = () => setStatus(me.status === 'active' ? 'paused' : 'activ
 $('stop').onclick = () => setStatus('unsubscribed');
 $('bl').onchange = async () => { const { error } = await sb.rpc('set_lang', { p_lang: $('bl').value }); if (!error) { me.lang = $('bl').value; if (WF_T[me.lang] && me.lang !== WF_LANG) switchLang(me.lang); } else say($('m'), t('retry'), 'err'); };
 $('cp').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('cp').textContent = t('copied'); } catch(_) { $('link').select(); } };
+sb.rpc('is_admin').then(({data}) => { if (data === true) $('adminLink').classList.remove('hidden'); }).catch(() => {});
 $('out').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; };
 $('plRow').hidden = !C.SHOW_PLAN;
 $('delAsk').onclick = () => { $('delAsk').classList.add('hidden'); $('delStep').classList.remove('hidden'); $('delNo').focus(); };
