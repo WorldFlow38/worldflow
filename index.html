@@ -24,7 +24,8 @@
 <section class="card" id="step1" aria-labelledby="t1">
   <h2 id="t1" style="font-size:18px;margin:0" data-i18n="signupTitle"></h2>
   <p id="waitBox" class="hidden" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FBF2D9;font-size:14px" data-i18n="waitIndex"></p>
-  <div class="check"><input type="checkbox" id="agree" aria-describedby="m1"><label for="agree" style="margin:0;font-weight:400" data-i18n-html="agree"></label></div>
+  <div class="check" id="agreeBox"><input type="checkbox" id="agree" aria-describedby="m0"><label for="agree" style="margin:0;font-weight:400" data-i18n-html="agree"></label></div>
+  <div class="msg" id="m0" role="alert" style="margin-top:4px;min-height:0"></div>
   <button class="btn-google" id="google" type="button">
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
     <span data-i18n="google"></span></button>
@@ -66,7 +67,9 @@ function showTeaser() { if (!teaserData) return; $('teaserTitle').textContent = 
 async function loadTeaser() { try { const { data } = await sb.rpc('today_teaser', { p_lang: WF_LANG }); teaserData = data && data[0]; showTeaser(); } catch (_) {} }
 window.onLangChange = loadTeaser; loadTeaser();
 const agreed = () => { if ($('agree').checked) { store.set('wf_consent','1'); return true; }
-  say($('m1'), t('needAgree'), 'err'); $('agree').focus(); return false; };
+  say($('m0'), t('needAgree'), 'err'); $('agreeBox').classList.add('need');
+  $('agreeBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('agree').focus({ preventScroll: true }); return false; };
+$('agree').onchange = () => { if ($('agree').checked) { say($('m0'), ''); $('agreeBox').classList.remove('need'); } };
 const goAccount = () => location.href = 'account.html';
 sb.auth.getSession().then(({data}) => { if (data.session) goAccount(); });
 sb.rpc('signup_open').then(({data}) => { if (data === false) $('waitBox').classList.remove('hidden'); }).catch(() => {});
