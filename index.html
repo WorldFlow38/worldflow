@@ -71,13 +71,16 @@ const agreed = () => { if ($('agree').checked) { store.set('wf_consent','1'); re
   $('agreeBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('agree').focus({ preventScroll: true }); return false; };
 $('agree').onchange = () => { if ($('agree').checked) { say($('m0'), ''); $('agreeBox').classList.remove('need'); } };
 const goAccount = () => location.href = 'account.html';
+// 메일 속 버튼을 다른 기기(휴대폰 메일 앱 등)에서 눌러도 동의·추천·가입경로가 따라가게 주소에 싣는다
+const backUrl = () => { const u = new URL('account.html', location.href); u.searchParams.set('c', '1');
+  ['wf_ref','wf_src'].forEach(k => { const v = store.get(k); if (v) u.searchParams.set(k.slice(3), v.slice(0, 40)); }); return u.href; };
 sb.auth.getSession().then(({data}) => { if (data.session) goAccount(); });
 sb.rpc('signup_open').then(({data}) => { if (data === false) $('waitBox').classList.remove('hidden'); }).catch(() => {});
 
 $('google').onclick = async () => {
   if (!agreed()) return;
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google',
-    options: { redirectTo: new URL('account.html', location.href).href } });
+    options: { redirectTo: backUrl() } });
   if (error) say($('m1'), t('retry'), 'err');
 };
 let email = '';
@@ -87,7 +90,7 @@ $('emailForm').onsubmit = async e => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say($('m1'), t('badEmail'), 'err'); $('email').setAttribute('aria-invalid','true'); $('email').focus(); return; }
   $('email').removeAttribute('aria-invalid');
   $('sendCode').disabled = true; say($('m1'), t('sending'));
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: backUrl() } });
   $('sendCode').disabled = false;
   if (error) { say($('m1'), error.status === 429 ? t('retry1m') : t('badEmail'), 'err'); return; }
   $('step1').classList.add('hidden'); $('step2').classList.remove('hidden');

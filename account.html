@@ -91,6 +91,11 @@ $('fbSend').onclick = async () => {
   $('fbText').value = ''; say($('fm'), t('fbOk'), 'ok'); loadFb();
 };
 window.onLangChange = render;
+// 메일 버튼으로 돌아온 경우: 주소에 실린 동의·추천·가입경로를 이 기기에도 저장하고 주소는 깨끗이
+{ const q = new URLSearchParams(location.search);
+  if (q.get('c') === '1') store.set('wf_consent', '1');
+  ['ref','src'].forEach(k => { const v = q.get(k); if (v && !store.get('wf_' + k)) store.set('wf_' + k, v.slice(0, 40)); });
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash); }
 async function load() {
   const { data: s } = await sb.auth.getSession();
   if (!s.session) { location.href = 'index.html'; return; }
