@@ -27,6 +27,7 @@
 .rtt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px}
 .rtt th,.rtt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rtt .n{text-align:right;white-space:nowrap}
 .rtt ul{margin:0;padding-left:16px;color:var(--muted)}
+.sdnow{font-size:17px;font-weight:600;margin:4px 0 10px}
 .tag.comp{background:#FBF2D9;color:#6E520B}.tag.paid{background:#E4EDF8;color:#1F4A80}.tag.unsubscribed{background:#FAE5E0;color:#8E2F20}
 @media (min-width:640px){.mem .ctl{grid-template-columns:1fr 1fr 2fr auto}.mem .note{grid-column:auto}.mem .save{grid-column:auto;width:auto;padding:0 18px}}
 @media (min-width:1000px){
@@ -46,6 +47,12 @@
 <div id="app" class="hidden">
   <section class="stats" id="stats" aria-label="회원 현황"></section>
   <p class="fine" id="langs" style="margin:-6px 0 10px"></p>
+  <section aria-labelledby="sdh" style="margin:0 0 22px">
+    <h2 id="sdh">브리핑 발송 (최근 7일)</h2>
+    <p id="sdNow" class="sdnow" role="status"></p>
+    <div id="sd"></div>
+    <p class="fine" style="margin-top:6px">받음 = 매일 발송으로 받은 사람 + 가입하자마자 환영 메일로 같은 브리핑을 받은 사람. 남은 사람은 10분마다 40명씩 이어서 보내요. 시각은 미국 서부 기준이에요.</p>
+  </section>
   <div class="fbgrid">
   <section aria-labelledby="fbh">
     <div class="fbhead"><h2 id="fbh">독자 의견 <span id="fbN" class="fbn"></span></h2>
@@ -85,7 +92,7 @@ async function boot() {
   const { data: ok } = await sb.rpc('is_admin');
   if (!ok) { $('h').textContent = '어드민 권한이 없는 계정이에요'; return; }
   $('h').textContent = '회원 관리'; $('app').classList.remove('hidden');
-  await Promise.all([stats(), list(), fbLoad(), rtLoad()]);
+  await Promise.all([stats(), sdLoad(), list(), fbLoad(), rtLoad()]);
 }
 // 독자 의견: 1:1 답장(메일로 감) + 반영함 표시(다음 브리핑에 한 줄로 알림)
 let fbs = [];
@@ -125,6 +132,18 @@ $('fbList').addEventListener('change', async e => {
   const { error } = await sb.rpc('admin_mark_applied', { p_id: id, p_applied: e.target.checked });
   say($('m'), error ? '저장하지 못했어요.' : (e.target.checked ? '반영함으로 표시했어요. 다음 브리핑 "달라진 점"에 한 줄로 알려요.' : '반영 표시를 풀었어요.'), error ? 'err' : 'ok');
 });
+async function sdLoad() {
+  const { data, error } = await sb.rpc('admin_send_stats', { p_days: 7 });
+  if (error) { $('sd').innerHTML = '<p>발송 현황을 못 불러왔어요.</p>'; return; }
+  if (!data || !data.length) { $('sdNow').textContent = '아직 올라온 브리핑이 없어요.'; return; }
+  const pt = t => t ? new Date(t).toLocaleTimeString('ko-KR', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }) : '-';
+  const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8));
+  const r = data[0], got = Number(r.sent) + Number(r.skipped), left = Number(r.pending) + Number(r.sending);
+  const tail = left > 0 ? ` · 보내는 중 (남은 ${left}명)` : Number(r.failed) > 0 ? ` · 실패 ${r.failed}명` : ' · 완료 ✓';
+  $('sdNow').textContent = `${md(r.day)} 브리핑: ${r.total}명 중 ${got}명 받음${tail}`;
+  $('sd').innerHTML = `<table class="rtt"><thead><tr><th scope="col">날짜</th><th scope="col" class="n">대상</th><th scope="col" class="n">받음</th><th scope="col" class="n">실패</th><th scope="col" class="n">남음</th><th scope="col">발송 시각</th></tr></thead><tbody>` +
+    data.map(x => `<tr><td>${E(md(x.day))}</td><td class="n">${x.total}</td><td class="n">${Number(x.sent) + Number(x.skipped)}</td><td class="n">${x.failed}</td><td class="n">${Number(x.pending) + Number(x.sending)}</td><td>${E(x.first_at ? pt(x.first_at) + (pt(x.last_at) !== pt(x.first_at) ? '–' + pt(x.last_at) : '') : '-')}</td></tr>`).join('') + '</tbody></table>';
+}
 async function rtLoad() {
   const { data, error } = await sb.rpc('admin_ratings', { p_days: 14 });
   if (error) { $('rt').innerHTML = '<p>평가를 못 불러왔어요.</p>'; return; }
