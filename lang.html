@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
+<title>World Flow</title><meta name="robots" content="noindex">
+</head><body data-title="langKicker"><div class="wrap">
+<div class="top"><div class="kicker" data-i18n="langKicker"></div></div>
+<main>
+<h1 id="h" data-i18n="langSaving" tabindex="-1"></h1>
+<p id="more" class="hidden"><button id="undo" type="button" class="linkbtn" data-i18n="langUndo"></button></p>
+<p style="margin-top:22px"><a href="account.html" data-i18n="langAcct"></a></p>
+</main>
+<footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a></footer>
+</div>
+<script src="config.js"></script>
+<script>
+// 메일 하단 '🌐 English / 한국어' 링크: ?t=토큰&l=ko|en. 열리면 받는 언어를 바꾸고, 화면도 그 언어로 보여 준다.
+// 이 기기의 화면 언어 설정(localStorage)은 건드리지 않는다.
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const tk = q.get('t') || '';
+let to = q.get('l');
+const okInput = /^[0-9a-f-]{36}$/i.test(tk) && ['ko','en'].includes(to);
+async function setLang() {
+  const c = window.WF_CONFIG;
+  const r = await fetch(c.SUPABASE_URL + '/rest/v1/rpc/set_lang_by_token', { method:'POST',
+    headers:{ 'Content-Type':'application/json', apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer '+c.SUPABASE_ANON_KEY },
+    body: JSON.stringify({ p_token: tk, p_lang: to }) });
+  if (!r.ok) throw 0; const v = await r.json(); if (v !== 'ok') throw 0;
+}
+async function start() {
+  if (!okInput) { $('h').dataset.i18n = 'unBad'; applyLang(); return; }
+  switchLang(to, false);
+  try { await setLang(); $('h').dataset.i18n = 'langDone'; $('more').classList.remove('hidden'); }
+  catch (_) { $('h').dataset.i18n = 'unErr'; }
+  applyLang(); $('h').focus();
+}
+$('undo').onclick = async () => { const prev = to; to = to === 'ko' ? 'en' : 'ko';
+  try { await setLang(); switchLang(to, false); $('h').dataset.i18n = 'langDone'; applyLang(); $('h').focus(); } catch (_) { to = prev; } };
+document.addEventListener('DOMContentLoaded', start);
+</script>
+</body></html>

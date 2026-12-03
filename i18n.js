@@ -41,7 +41,8 @@ const WF_T = {
   fbMine:'내 의견과 답변', fbReply:'답변', fbApplied:'✅ 브리핑에 반영했어요', fbWaiting:'잘 받았어요',
   rateKicker:'WORLD FLOW · 브리핑 평가', rateUp:'좋았다고 알려 주셔서 고마워요 👍', rateDown:'알려 주셔서 고마워요. 더 나아질게요.',
   rateAskUp:'어떤 점이 좋았는지 한 줄 남겨 주실래요? (선택)', rateAskDown:'어떤 점이 아쉬웠는지 한 줄 남겨 주실래요? (선택)',
-  rateCmtLabel:'한 줄 의견', rateSend:'보내기', rateThanks:'잘 받았어요. 고마워요!', rateFlipUp:'👍 좋았어요로 바꾸기', rateFlipDown:'👎 아쉬웠어요로 바꾸기', rateSaving:'기록하는 중이에요…'
+  rateCmtLabel:'한 줄 의견', rateSend:'보내기', rateThanks:'잘 받았어요. 고마워요!', rateFlipUp:'👍 좋았어요로 바꾸기', rateFlipDown:'👎 아쉬웠어요로 바꾸기', rateSaving:'기록하는 중이에요…',
+  langKicker:'WORLD FLOW · 받는 언어', langSaving:'바꾸는 중이에요…', langDone:'다음 브리핑부터 한국어로 보내드릴게요.', langUndo:'영어(English)로 다시 받기', langAcct:'내 계정에서 다른 설정 보기'
  },
  en: {
   kicker:'WORLD FLOW · AFTER-THE-BELL BRIEFING',
@@ -82,7 +83,8 @@ const WF_T = {
   fbMine:'My feedback and replies', fbReply:'Reply', fbApplied:'✅ Applied to the briefing', fbWaiting:'Received',
   rateKicker:'WORLD FLOW · RATE THIS BRIEFING', rateUp:'Thanks, glad it was useful 👍', rateDown:'Thanks for telling us. We will do better.',
   rateAskUp:'Want to add one line on what you liked? (optional)', rateAskDown:'Want to add one line on what fell short? (optional)',
-  rateCmtLabel:'One-line comment', rateSend:'Send', rateThanks:'Got it. Thank you!', rateFlipUp:'Change to 👍 Useful', rateFlipDown:'Change to 👎 Not great', rateSaving:'Saving…'
+  rateCmtLabel:'One-line comment', rateSend:'Send', rateThanks:'Got it. Thank you!', rateFlipUp:'Change to 👍 Useful', rateFlipDown:'Change to 👎 Not great', rateSaving:'Saving…',
+  langKicker:'WORLD FLOW · EMAIL LANGUAGE', langSaving:'Updating…', langDone:'From the next briefing on, we will send it in English.', langUndo:'Switch back to Korean (한국어)', langAcct:'See other settings in my account'
  }
 };
 let WF_LANG = (()=>{ let s=null; try{ s=localStorage.getItem('wf_lang'); }catch(_){}
@@ -99,7 +101,8 @@ function applyLang(){
   const sw = document.getElementById('langSwitch'); if (sw) sw.textContent = t('switchTo');
   if (document.body.dataset.title) document.title = 'World Flow · ' + t(document.body.dataset.title);
 }
-function switchLang(to){ WF_LANG = (to && WF_T[to]) ? to : (WF_LANG==='ko'?'en':'ko'); try{ localStorage.setItem('wf_lang',WF_LANG); }catch(_){} applyLang(); if (window.onLangChange) onLangChange(); }
+// keep=false: 이 기기의 화면 언어 설정은 그대로 두고 지금 화면만 바꾼다 (메일 받는 언어 변경 등)
+function switchLang(to, keep=true){ WF_LANG = (to && WF_T[to]) ? to : (WF_LANG==='ko'?'en':'ko'); if (keep) { try{ localStorage.setItem('wf_lang',WF_LANG); }catch(_){} } applyLang(); if (window.onLangChange) onLangChange(); }
 document.addEventListener('DOMContentLoaded', () => {
   applyLang();
   const sw = document.getElementById('langSwitch'); if (sw) sw.addEventListener('click', e => { e.preventDefault(); switchLang(); });

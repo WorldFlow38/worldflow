@@ -124,7 +124,7 @@ async function setStatus(st) {
 }
 $('toggle').onclick = () => setStatus(me.status === 'active' ? 'paused' : 'active');
 $('stop').onclick = () => setStatus('unsubscribed');
-$('bl').onchange = async () => { const { error } = await sb.rpc('set_lang', { p_lang: $('bl').value }); if (!error) { me.lang = $('bl').value; if (WF_T[me.lang] && me.lang !== WF_LANG) switchLang(me.lang); } else say($('m'), t('retry'), 'err'); };
+$('bl').onchange = async () => { const { error } = await sb.rpc('set_lang', { p_lang: $('bl').value }); if (!error) { me.lang = $('bl').value; if (WF_T[me.lang] && me.lang !== WF_LANG) switchLang(me.lang, false); } else say($('m'), t('retry'), 'err'); };
 $('cp').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('cp').textContent = t('copied'); } catch(_) { $('link').select(); } };
 sb.rpc('is_admin').then(({data}) => { if (data === true) $('adminLink').classList.remove('hidden'); }).catch(() => {});
 $('out').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; };
