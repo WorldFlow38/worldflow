@@ -41,6 +41,7 @@
 <section class="card hidden" id="step2" aria-labelledby="t2">
   <h2 id="t2" style="font-size:18px;margin:0" data-i18n="codeTitle" tabindex="-1"></h2>
   <p style="margin:6px 0 0;color:var(--muted);font-size:14px" id="sentTo"></p>
+  <p style="margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#FBF2D9;font-size:14px;line-height:1.5" data-i18n-html="spamTip"></p>
   <form id="codeForm">
     <label for="code" data-i18n="codeLabel"></label>
     <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" aria-describedby="m2" style="letter-spacing:6px;font-size:22px;text-align:center">
@@ -75,6 +76,7 @@ const goAccount = () => location.href = 'account.html';
 const backUrl = () => { const u = new URL('account.html', location.href); u.searchParams.set('c', '1');
   ['wf_ref','wf_src'].forEach(k => { const v = store.get(k); if (v) u.searchParams.set(k.slice(3), v.slice(0, 40)); }); return u.href; };
 sb.auth.getSession().then(({data}) => { if (data.session) goAccount(); });
+if (qs.get('expired') === '1') { say($('m1'), t('linkExpired'), 'err'); history.replaceState(null, '', location.pathname); }
 sb.rpc('signup_open').then(({data}) => { if (data === false) $('waitBox').classList.remove('hidden'); }).catch(() => {});
 
 $('google').onclick = async () => {

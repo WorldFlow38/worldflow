@@ -92,11 +92,18 @@ $('fbSend').onclick = async () => {
 };
 window.onLangChange = render;
 // 메일 버튼으로 돌아온 경우: 주소에 실린 동의·추천·가입경로를 이 기기에도 저장하고 주소는 깨끗이
+let otpHash = null, otpType = 'email';
 { const q = new URLSearchParams(location.search);
+  // 메일 버튼 링크는 worldflow38.com으로 오고, 여기서 토큰을 확인한다 (보낸 곳 = 링크 도메인 → 스팸 신호 줄임)
+  if (/^[A-Za-z0-9_-]{10,200}$/.test(q.get('token_hash') || '')) { otpHash = q.get('token_hash');
+    if (['email','signup','magiclink'].includes(q.get('type'))) otpType = q.get('type'); }
   if (q.get('c') === '1') store.set('wf_consent', '1');
   ['ref','src'].forEach(k => { const v = q.get(k); if (v && !store.get('wf_' + k)) store.set('wf_' + k, v.slice(0, 40)); });
   if (location.search) history.replaceState(null, '', location.pathname + location.hash); }
 async function load() {
+  if (otpHash) { const h = otpHash; otpHash = null;
+    const { error } = await sb.auth.verifyOtp({ token_hash: h, type: otpType });
+    if (error) { const { data: s0 } = await sb.auth.getSession(); if (!s0.session) { location.href = 'index.html?expired=1'; return; } } }
   const { data: s } = await sb.auth.getSession();
   if (!s.session) { location.href = 'index.html'; return; }
   await sb.rpc('finish_signup', { p_ref: store.get('wf_ref'), p_consent: store.get('wf_consent') === '1', p_lang: WF_LANG, p_device_lang: (navigator.languages && navigator.languages[0]) || navigator.language || null, p_source: store.get('wf_src') });
