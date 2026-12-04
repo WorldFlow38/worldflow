@@ -47,6 +47,12 @@
 <div id="app" class="hidden">
   <section class="stats" id="stats" aria-label="회원 현황"></section>
   <p class="fine" id="langs" style="margin:-6px 0 10px"></p>
+  <section aria-labelledby="rdh" style="margin:0 0 22px">
+    <h2 id="rdh">독자 반응</h2>
+    <div class="stats" id="rdSum"></div>
+    <div id="rd"></div>
+    <p class="fine" style="margin-top:6px">열람 = 메일 맨 아래 보이지 않는 작은 이미지가 불린 횟수예요. 아이폰 메일은 안 읽어도 미리 불러서 실제보다 높게 나와요. 그래서 👍/👎와 전달 가입을 같이 보세요. 단골 = 최근 7번 중 4번 이상 연 사람. 측정은 12/4 브리핑부터예요.</p>
+  </section>
   <section aria-labelledby="sdh" style="margin:0 0 22px">
     <h2 id="sdh">브리핑 발송 (최근 7일)</h2>
     <p id="sdNow" class="sdnow" role="status"></p>
@@ -92,7 +98,7 @@ async function boot() {
   const { data: ok } = await sb.rpc('is_admin');
   if (!ok) { $('h').textContent = '어드민 권한이 없는 계정이에요'; return; }
   $('h').textContent = '회원 관리'; $('app').classList.remove('hidden');
-  await Promise.all([stats(), sdLoad(), list(), fbLoad(), rtLoad()]);
+  await Promise.all([stats(), rdLoad(), sdLoad(), list(), fbLoad(), rtLoad()]);
 }
 // 독자 의견: 1:1 답장(메일로 감) + 반영함 표시(다음 브리핑에 한 줄로 알림)
 let fbs = [];
@@ -143,6 +149,18 @@ async function sdLoad() {
   $('sdNow').textContent = `${md(r.day)} 브리핑: ${r.total}명 중 ${got}명 받음${tail}`;
   $('sd').innerHTML = `<table class="rtt"><thead><tr><th scope="col">날짜</th><th scope="col" class="n">대상</th><th scope="col" class="n">받음</th><th scope="col" class="n">실패</th><th scope="col" class="n">남음</th><th scope="col">발송 시각</th></tr></thead><tbody>` +
     data.map(x => `<tr><td>${E(md(x.day))}</td><td class="n">${x.total}</td><td class="n">${Number(x.sent) + Number(x.skipped)}</td><td class="n">${x.failed}</td><td class="n">${Number(x.pending) + Number(x.sending)}</td><td>${E(x.first_at ? pt(x.first_at) + (pt(x.last_at) !== pt(x.first_at) ? '–' + pt(x.last_at) : '') : '-')}</td></tr>`).join('') + '</tbody></table>';
+}
+async function rdLoad() {
+  const [{ data: m, error: e1 }, { data, error: e2 }] = await Promise.all([sb.rpc('admin_reader_summary'), sb.rpc('admin_reader_stats', { p_days: 14 })]);
+  if (e1 || e2) { $('rd').innerHTML = '<p>독자 반응을 못 불러왔어요.</p>'; return; }
+  const pc = (a, b) => b > 0 ? Math.round(a * 100 / b) + '%' : '-';
+  const cards = [[`최근 ${m.days || 0}번 중 연 사람`, m.readers + ' / ' + m.reached + ' (' + pc(m.readers, m.reached) + ')'], ['단골 (4번+)', m.regulars],
+    ['전달로 가입 (7일)', m.forward_7d], ['전달로 가입 (전체)', m.forward_total], ['수신거부 (7일)', m.unsub_7d]];
+  $('rdSum').innerHTML = cards.map(([k, v]) => `<div class="stat"><b>${E(String(v))}</b><span>${k}</span></div>`).join('');
+  const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8));
+  $('rd').innerHTML = !data || !data.length ? '<p class="fine">아직 기록이 없어요.</p>' :
+    `<table class="rtt"><thead><tr><th scope="col">날짜</th><th scope="col" class="n">보냄</th><th scope="col" class="n">열람</th><th scope="col" class="n">열람률</th><th scope="col" class="n">👍</th><th scope="col" class="n">👎</th></tr></thead><tbody>` +
+    data.map(x => { const on = m.tracked_since && x.day >= m.tracked_since; return `<tr><td>${E(md(x.day))}</td><td class="n">${x.sent}</td><td class="n">${on ? x.opened : '-'}</td><td class="n">${on ? pc(Number(x.opened), Number(x.sent)) : '-'}</td><td class="n">${x.up}</td><td class="n">${x.down}</td></tr>`; }).join('') + '</tbody></table>';
 }
 async function rtLoad() {
   const { data, error } = await sb.rpc('admin_ratings', { p_days: 14 });
