@@ -168,7 +168,7 @@ async function list() {
   rows = data;
   $('list').innerHTML = rows.length ? rows.map(r => `
   <article class="mem" data-id="${r.id}">
-    <div class="info"><h3>${E(r.name || '(이름 없음)')} · ${E(r.email)}</h3>
+    <div class="info"><h3>${r.name ? E(r.name) + ' · ' : ''}${E(r.email)}</h3>
     <div class="sub"><span class="tag ${r.plan}">${PL[r.plan]}</span><span class="tag ${r.status}">${ST[r.status]}</span>
       ${E(r.lang)}${r.device_lang ? ' (기기 ' + E(r.device_lang) + ')' : ''} · 가입 ${new Date(r.created_at).toLocaleDateString('ko-KR')}
       · 초대 ${r.invites}명${r.invited_by ? ' · 초대한 사람 ' + E(r.invited_by) : ''}${r.consented ? '' : ' · ⚠️ 동의 기록 없음'}</div></div>
