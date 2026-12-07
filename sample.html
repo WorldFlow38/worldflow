@@ -21,6 +21,7 @@
 <script src="vendor/supabase-2.45.4.js"></script><script src="config.js"></script><script src="app.js"></script>
 <script>
 $('join').href = 'index.html' + location.search;
+{ const l = new URLSearchParams(location.search).get('lang'); if (l && l !== WF_LANG && WF_T[l]) switchLang(l, false); }   // SNS 링크(?lang=ko|en)는 그 언어로
 async function load() {
   const note = $('note'); delete note.dataset.i18n;
   try {
