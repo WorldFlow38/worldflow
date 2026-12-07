@@ -29,6 +29,23 @@
 .rtt ul{margin:0;padding-left:16px;color:var(--muted)}
 .sdnow{font-size:17px;font-weight:600;margin:4px 0 10px}
 .tag.comp{background:#FBF2D9;color:#6E520B}.tag.paid{background:#E4EDF8;color:#1F4A80}.tag.unsubscribed{background:#FAE5E0;color:#8E2F20}
+.opstop{font-size:16px;font-weight:600;padding:12px 14px;border-radius:12px;margin:0 0 12px}
+.opstop.ok{background:#E6F2EA;color:#1E5631}.opstop.warn{background:#FBF2D9;color:#6E520B}.opstop.bad{background:#FAE5E0;color:#8E2F20}
+.opsrow{margin:0 0 18px}.opsrow h3{font-size:16px;margin:0 0 8px}
+.opscards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:stretch}.opscards .opsi{margin:0}
+.opsi p{overflow-wrap:anywhere}
+.opsi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.opsi p{margin:4px 0 0;font-size:15px;word-break:keep-all}.opsi .sub,.opsms .sub,.opsnews .sub{font-size:13px;color:var(--muted)}
+.opsi .det{font-size:14px;color:var(--muted)}.opsi .check{margin:8px 0 0}
+.opsi.crit{border-left:4px solid var(--red)}.opsi.soon{border-left:4px solid var(--gold)}.opsi.done{opacity:.55}
+.tag.crit{background:#FAE5E0;color:#8E2F20}
+.opsms{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.opsms p{margin:4px 0 0;font-size:14px;word-break:keep-all}
+.opsbar{height:8px;background:#EEEBE5;border-radius:999px;overflow:hidden;margin-top:4px}.opsbar i{display:block;height:100%;background:var(--blue)}
+.opsadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;max-width:640px}.opsadd input{font-size:15px;min-height:44px;padding:0 10px}.opsadd input[type=date]{width:auto;flex:none}.opsadd input[type=text]{flex:1;min-width:160px}
+.opsadd button{width:auto;margin:0;min-height:44px;padding:0 18px;font-size:15px}
+.linkbtn{width:auto;min-height:0;margin:0;padding:0;background:none;border:0;color:var(--blue);font-size:12px;font-weight:400;text-decoration:underline}
+.opsnews{list-style:none;margin:8px 0 0;padding:0}.opsnews li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+details.opsd summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media (min-width:640px){.mem .ctl{grid-template-columns:1fr 1fr 2fr auto}.mem .note{grid-column:auto}.mem .save{grid-column:auto;width:auto;padding:0 18px}}
 @media (min-width:1000px){
   .wrap{padding-left:32px;padding-right:32px}
@@ -45,6 +62,16 @@
 <main>
 <h1 id="h" tabindex="-1">불러오는 중이에요…</h1>
 <div id="app" class="hidden">
+  <section aria-labelledby="opsh" style="margin:0 0 8px">
+    <h2 id="opsh">챙길 일 · 사고</h2>
+    <p id="opsTop" class="opstop" role="status">불러오는 중이에요…</p>
+    <div class="opsrow"><h3>사고</h3><div id="opsInc"></div></div>
+    <div class="opsrow"><h3>다가올 일</h3><div id="opsUp" class="opscards"></div><div id="opsDone"></div>
+      <div class="opsadd"><label for="opsDue" class="sr-only">날짜</label><input id="opsDue" type="date"><label for="opsTitle" class="sr-only">할 일</label><input id="opsTitle" type="text" maxlength="120" placeholder="직접 추가할 일"><button id="opsAddBtn" type="button" class="ghost">추가</button></div>
+      <div class="msg" id="opsMsg" role="status" aria-live="polite" style="margin-top:6px;min-height:0"></div></div>
+    <div class="opsrow"><h3>회원 수 이정표 <span id="opsNow" style="font-weight:400;font-size:14px;color:var(--muted)"></span></h3><div id="opsMs" class="opscards"></div></div>
+    <details class="opsd"><summary>최근 소식 <span id="opsNewsN" style="font-weight:400;margin-left:4px"></span></summary><div id="opsNews"></div></details>
+  </section>
   <section class="stats" id="stats" aria-label="회원 현황"></section>
   <p class="fine" id="langs" style="margin:-6px 0 10px"></p>
   <section aria-labelledby="snh" style="margin:0 0 22px">
@@ -62,7 +89,7 @@
     <h2 id="sdh">브리핑 발송 (최근 7일)</h2>
     <p id="sdNow" class="sdnow" role="status"></p>
     <div id="sd"></div>
-    <p class="fine" style="margin-top:6px">받음 = 매일 발송으로 받은 사람 + 가입하자마자 환영 메일로 같은 브리핑을 받은 사람. 남은 사람은 10분마다 40명씩 이어서 보내요. 시각은 미국 서부 기준이에요.</p>
+    <p class="fine" style="margin-top:6px">받음 = 매일 발송으로 받은 사람 + 가입하자마자 환영 메일로 같은 브리핑을 받은 사람. 남은 사람은 바로 이어서 보내요 (Amazon SES, 1,000명에 2분 안팎). 시각은 미국 서부 기준이에요.</p>
   </section>
   <div class="fbgrid">
   <section aria-labelledby="fbh">
@@ -91,6 +118,7 @@
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="admin-ops.js"></script>
 <script>
 const ST = { active:'받는 중', paused:'멈춤', unsubscribed:'수신거부', waitlist:'대기' };
 const PL = { free:'무료', comp:'평생 무료', paid:'유료' };
