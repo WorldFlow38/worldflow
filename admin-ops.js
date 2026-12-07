@@ -7,7 +7,7 @@
   const dday = n => n > 0 ? `D-${n}` : n === 0 ? '오늘' : `${-n}일 지남`;
   const KIND = { security: '보안', missed: '브리핑 누락', spike: '가입 급증', capacity: '정원', send_fail: '발송 실패', welcome_fail: '환영 메일 실패',
     gmail_auth: '메일 로그인 실패', gmail_limit: '발송 한도', unsub: '수신거부 급증', ses_bounce: '반송', ses_complaint: '스팸 신고',
-    milestone: '이정표', feedback: '독자 의견', language: '언어', deleted: '탈퇴', report: '주간 리포트', upcoming: '다가올 일' };
+    milestone: '이정표', feedback: '독자 의견', language: '언어', deleted: '탈퇴', report: '주간 리포트', upcoming: '다가올 일', threads_fail: 'Threads 실패' };
   const kindName = k => KIND[k] || k;
   let busy = false;
 
@@ -23,22 +23,25 @@
     $('opsTop').textContent = open.length ? `처리 안 한 사고 ${open.length}건이 있어요.`
       : soon.length ? `곧 챙길 일이 ${soon.length}건 있어요.` : '지금은 사고도, 급한 일도 없어요.';
 
-    $('opsInc').innerHTML = !o.incidents.length ? '<p class="fine" style="margin:0">최근 30일 동안 사고가 없었어요.</p>' :
-      o.incidents.map(i => `<div class="opsi ${i.resolved ? 'done' : i.level === 'critical' ? 'crit' : ''}">
+    const incCard = i => `<div class="opsi ${i.resolved ? 'done' : i.level === 'critical' ? 'crit' : ''}">
         <div class="sub">${esc(when(i.at))} · <span class="tag">${esc(kindName(i.kind))}</span>${i.level === 'critical' ? '<span class="tag crit">긴급</span>' : ''}</div>
         <p>${esc(i.message)}</p>
-        <label class="check"><input type="checkbox" data-inc="${i.id}" ${i.resolved ? 'checked' : ''}> 처리함</label></div>`).join('');
+        <label class="check"><input type="checkbox" data-inc="${i.id}" ${i.resolved ? 'checked' : ''}> 처리함</label></div>`;
+    const fixed = o.incidents.filter(i => i.resolved);
+    $('opsInc').innerHTML = (open.length ? `<div class="opscards">${open.map(incCard).join('')}</div>`
+        : '<p class="fine" style="margin:0">처리 안 한 사고가 없어요.</p>') +
+      (fixed.length ? `<details class="opsd"><summary>처리한 사고 (최근 30일 ${fixed.length}건)</summary><div class="opscards">${fixed.map(incCard).join('')}</div></details>` : '');
 
-    $('opsUp').innerHTML = (!o.upcoming.length ? '<p class="fine" style="margin:0">남은 일이 없어요.</p>' :
+    $('opsUp').innerHTML = !o.upcoming.length ? '<p class="fine" style="margin:0">남은 일이 없어요.</p>' :
       o.upcoming.map(u => `<div class="opsi ${u.soon ? 'soon' : ''}">
         <div class="sub">${esc(ymd(u.due))} · <b>${esc(dday(u.days))}</b> · <span class="tag">${u.kind === 'todo' ? '할 일' : '알아 둘 일'}</span></div>
         <p><b>${esc(u.title)}</b>${u.detail ? `<br><span class="det">${esc(u.detail)}</span>` : ''}</p>
-        ${u.kind === 'todo' ? `<label class="check"><input type="checkbox" data-up="${u.id}"> 다 했어요</label>` : ''}</div>`).join('')) +
-      (o.done.length ? `<p class="fine" style="margin:6px 0 0">끝낸 일: ${o.done.map(d => `${esc(d.title)} <button type="button" class="linkbtn" data-undo="${d.id}">되돌리기</button>`).join(' · ')}</p>` : '');
+        ${u.kind === 'todo' ? `<label class="check"><input type="checkbox" data-up="${u.id}"> 다 했어요</label>` : ''}</div>`).join('');
+    $('opsDone').innerHTML = o.done.length ? `<p class="fine" style="margin:8px 0 0">끝낸 일: ${o.done.map(d => `${esc(d.title)} <button type="button" class="linkbtn" data-undo="${d.id}">되돌리기</button>`).join(' · ')}</p>` : '';
 
     const ms = o.milestones;
-    $('opsMs').innerHTML = `<p style="margin:0 0 6px">지금 받는 회원 <b>${Number(ms.now).toLocaleString()}명</b></p>` +
-      ms.next.map(x => `<div class="opsms"><div class="sub"><b>${Number(x.at).toLocaleString()}명</b>까지 ${Number(x.at - ms.now).toLocaleString()}명</div>
+    $('opsNow').textContent = `· 지금 받는 회원 ${Number(ms.now).toLocaleString()}명`;
+    $('opsMs').innerHTML = ms.next.map(x => `<div class="opsms"><div class="sub"><b>${Number(x.at).toLocaleString()}명</b>까지 ${Number(x.at - ms.now).toLocaleString()}명</div>
         <div class="opsbar" role="img" aria-label="${Math.floor(ms.now * 100 / x.at)}%"><i style="width:${Math.min(100, ms.now * 100 / x.at)}%"></i></div>
         <p>${esc(x.title)}</p></div>`).join('');
 
