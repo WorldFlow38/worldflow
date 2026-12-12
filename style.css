@@ -79,8 +79,10 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px sol
 .check.need{outline:2px solid var(--red);outline-offset:4px;border-radius:6px;background:rgba(200,60,50,.07);animation:wf-shake .4s}
 @keyframes wf-shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.check.need{animation:none}}
-.story-hook{font-size:15px;color:var(--muted);margin:-10px 0 18px}.story-hook a{color:var(--blue)}
-.story{max-width:34em;margin:40px 0 8px;padding:28px 0 0;border-top:1px solid var(--line)}
+.story{max-width:34em;margin:40px 0 8px;padding:20px 0 0;border-top:1px solid var(--line)}
+.story>summary.story-hook{cursor:pointer;font-size:16px;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+.story>summary.story-hook::-webkit-details-marker{display:none}
+.story[open]>summary.story-hook{color:var(--muted);margin-bottom:12px}
 .story h2{font-size:24px;margin:0 0 16px}
 .story p{font-size:17px;line-height:1.85;margin:0 0 14px;word-break:keep-all}
 .story blockquote{margin:0 0 14px;padding:4px 0 4px 16px;border-left:4px solid var(--gold);font-size:18px;line-height:1.7;font-weight:600;word-break:keep-all}

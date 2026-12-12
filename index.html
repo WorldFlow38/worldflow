@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:type" content="website"><meta property="og:site_name" content="World Flow">
-<meta property="og:title" content="World Flow · 세상의 흐름을 매일 한 편의 이야기로">
-<meta property="og:description" content="미국 장 마감 뒤 금리·달러·원자재·정책을 5분 이야기로. Why the world moves the way it does, one story a day. Free.">
+<meta property="og:title" content="World Flow · 뉴스에서 한 발 물러나, 앞으로 3개월의 큰 흐름만">
+<meta property="og:description" content="금리·돈의 흐름·원자재·환율이 3개월 어디로 향하는지 하루 5분 이야기로. Step back from the noise and see the next 3 months in a 5-minute read. Free.">
 <meta property="og:image" content="https://worldflow38.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://worldflow38.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css"><script src="i18n.js"></script>
 <title>World Flow</title>
-<meta name="description" content="Why the world is moving the way it is, one story a day. 세상이 왜 이렇게 흘러가는지, 매일 한 편의 이야기로.">
+<meta name="description" content="Step back from the noise and see where the world is heading over the next 3 months, in a 5-minute read. 뉴스에서 한 발 물러나 앞으로 3개월의 큰 흐름을 하루 5분에.">
 </head><body data-title="signupTitle">
 <a class="skip" href="#main">Skip to sign up</a>
 <div class="wrap wide">
@@ -18,7 +18,6 @@
 <ul class="points"><li data-i18n="p1"></li><li data-i18n="p2"></li><li data-i18n="p3"></li><li data-i18n="p4"></li></ul>
 <div class="teaser hidden" id="teaser"><div class="teaser-k" id="teaserTitle"></div><p class="teaser-t" id="teaserText"></p><p class="teaser-m" data-i18n="teaserMore"></p></div>
 <a class="btn-sample" id="sampleLink" href="sample.html"><span data-i18n="sampleBtn"></span><small data-i18n="sampleSub"></small></a>
-<p class="story-hook" data-i18n-html="storyHook"></p>
 </div><div class="side">
 
 <main id="main">
@@ -56,9 +55,10 @@
 
 <p class="fine" data-i18n="fine"></p>
 </div></div>
-<section class="story" id="story" aria-labelledby="storyH">
+<details class="story" id="story">
+<summary class="story-hook" data-i18n="storyHook"></summary>
 <div data-lang-block="ko" lang="ko">
-<h2 id="storyH">왜 만들었냐면요</h2>
+<h2>왜 만들었냐면요</h2>
 <p>몇 년 전, 아이들에게 이렇게 말해 주려 했어요.</p>
 <blockquote>“너희는 커서 꼭 돈 공부를 해라. 아빠는 많이 못 했지만.”</blockquote>
 <p>그러다 생각했죠. <b>아니, 내가 하면 되지.</b></p>
@@ -81,7 +81,7 @@
 <p>I made it for myself. If you'd like it every evening too, just leave your email.</p>
 <a class="story-cta" href="#main">Get it every evening ↑</a>
 </div>
-</section>
+</details>
 <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="accessibility.html" data-i18n="a11y">Accessibility</a><a href="glossary.html" data-i18n="glossary">Glossary</a></footer>
 </div>
 <script src="vendor/supabase-2.45.4.js"></script><script src="config.js"></script><script src="app.js"></script>
@@ -95,6 +95,7 @@ let teaserData = null;
 function showTeaser() { if (!teaserData) return; $('teaserTitle').textContent = t('teaserTitle', fmtDay(teaserData.day)); $('teaserText').textContent = teaserData.teaser; $('teaser').classList.remove('hidden'); }
 async function loadTeaser() { try { const { data } = await sb.rpc('today_teaser', { p_lang: WF_LANG }); teaserData = data && data[0]; showTeaser(); } catch (_) {} }
 window.onLangChange = loadTeaser; loadTeaser();
+if (location.hash === '#story') $('story').open = true;
 const agreed = () => { if ($('agree').checked) { store.set('wf_consent','1'); return true; }
   say($('m0'), t('needAgree'), 'err'); const bx = $('agreeBox'); bx.classList.remove('need'); void bx.offsetWidth; bx.classList.add('need');
   $('agreeBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('agree').focus({ preventScroll: true }); return false; };
