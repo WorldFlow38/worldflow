@@ -190,7 +190,7 @@ async function snLoad() {
   $('snDay').textContent = '(' + Number(data[0].day.slice(5, 7)) + '/' + Number(data[0].day.slice(8)) + ' 브리핑)';
   const lab = { ko: '한국어', en: 'English' };
   // 12/17 이어달기: social이 ===== 줄로 나뉘어 있으면 1/N, 2/N… 칸으로 따로 보여준다 (자동 게시와 같은 번호·꼬리)
-  const tail = { ko: '(투자 권유 아님, 공부 기록이야)', en: '(Not investment advice, just my study notes)' };
+  const tail = { ko: '매일 이메일로 받아보고 싶으면 프로필에 있는 링크를 눌러줘 👆\n(투자 권유 아님, 공부 기록이야)', en: 'Want this in your inbox every day? Tap the link in my profile 👆\n(Not investment advice, just my study notes)' };
   $('sn').innerHTML = data.map(r => {
     const parts = (r.social || '').split(/\n\s*={5,}\s*\n/).map(s => s.trim()).filter(Boolean);
     const list = parts.length ? parts : [r.teaser || ''];
