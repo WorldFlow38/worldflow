@@ -201,7 +201,15 @@ async function snLoad() {
       return (n > 1 ? `<label for="${id}" class="fine" style="display:block;margin:6px 0 2px">${i + 1}/${n}${i ? ' (앞 글에 답글로)' : ' (첫 글)'}</label>` : '') +
         `<textarea id="${id}" readonly rows="${n > 1 ? 6 : 5}" style="width:100%;font-size:15px;line-height:1.6">${E(txt)}</textarea>`;
     }).join('');
-    return `<div style="display:block;font-weight:600;margin:12px 0 4px">${lab[r.lang] || E(r.lang)}${n > 1 ? ` · 이어달기 ${n}개` : ''}${r.social ? '' : ' <span class="fine">(연결고리 문구가 없어 한 줄 핵심을 보여줘요)</span>'}</div>` + boxes;
+    // 12/19 소통 거리: 검색어를 누르면 Threads 검색이 열리고, 마음에 드는 남의 글에 초안을 고쳐서 직접 단다 (자동으로 달리지 않음)
+    const eg = Array.isArray(r.engage) ? r.engage : [];
+    const egHtml = eg.length ? `<div style="margin:14px 0 4px;font-weight:600">${r.lang === 'en' ? 'Today\'s conversation starters' : '오늘의 소통 거리'} <span class="fine">(검색어를 눌러 남의 글을 고르고, 초안을 고쳐서 직접 달아요)</span></div>` +
+      eg.map((x, j) => `<div style="margin:8px 0 12px;padding:10px 12px;border:1px solid #e3ddd2;border-radius:10px">
+        <a href="https://www.threads.com/search?q=${encodeURIComponent(x.q || '')}&serp_type=default" target="_blank" rel="noopener" style="font-weight:600">🔎 ${E(x.q || '')}</a>
+        <div class="fine" style="margin:2px 0 6px">${E(x.look || '')}</div>
+        <label for="eg-${E(r.lang)}-${j}" class="fine" style="display:block;margin-bottom:2px">댓글 초안</label>
+        <textarea id="eg-${E(r.lang)}-${j}" readonly rows="4" style="width:100%;font-size:15px;line-height:1.6">${E(x.comment || '')}</textarea></div>`).join('') : '';
+    return `<div style="display:block;font-weight:600;margin:12px 0 4px">${lab[r.lang] || E(r.lang)}${n > 1 ? ` · 이어달기 ${n}개` : ''}${r.social ? '' : ' <span class="fine">(연결고리 문구가 없어 한 줄 핵심을 보여줘요)</span>'}</div>` + boxes + egHtml;
   }).join('');
   $('sn').querySelectorAll('textarea').forEach(t => t.addEventListener('focus', () => t.select()));
 }
