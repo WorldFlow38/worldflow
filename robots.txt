@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /admin.html
+Disallow: /unsubscribe.html
+Disallow: /rate.html
+Disallow: /lang.html
+
+Sitemap: https://worldflow38.com/sitemap.xml

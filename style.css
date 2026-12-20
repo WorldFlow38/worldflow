@@ -85,5 +85,16 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px sol
 .story p{font-size:17px;line-height:1.85;margin:0 0 14px;word-break:keep-all}
 .story blockquote{margin:0 0 14px;padding:4px 0 4px 16px;border-left:4px solid var(--gold);font-size:18px;line-height:1.7;font-weight:600;word-break:keep-all}
 .story .story-q{font-size:21px;font-weight:800;line-height:1.55;margin:20px 0 22px;padding:16px 18px;background:var(--gold_p);border-radius:12px}
+.story-pain{list-style:none;margin:0 0 18px;padding:0}
+.story-pain li{position:relative;font-size:17px;line-height:1.75;margin:0 0 10px;padding-left:22px;word-break:keep-all}
+.story-pain li::before{content:"";position:absolute;left:4px;top:.68em;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.story .story-sub{font-size:19px;margin:30px 0 14px}
+.story-pts{display:grid;gap:12px;margin:0 0 22px}
+.story-pts>div{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.story-pts .ic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--gold_p);display:flex;align-items:center;justify-content:center;font-size:21px}
+.story-pts strong{display:block;font-size:17px;margin:2px 0 4px}
+.story .story-pts p{font-size:16px;line-height:1.7;margin:0}
+.story-acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:4px}
+.story-alt{color:var(--blue);font-weight:600;min-height:48px;display:inline-flex;align-items:center}
 .story-cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;margin-top:4px}
 @media (min-width:900px){.story{margin-top:56px}.story p{font-size:18px}}
