@@ -3,11 +3,11 @@ const WF_LANGS = { ko: '한국어', en: 'English' };
 // 언어: 저장된 선택 > 기기 언어(ko면 한국어) > 영어
 const WF_T = {
  ko: {
-  kicker:'WORLD FLOW · 장 마감 브리핑',
+  tagline:'세계의 돈은 어디로 흐르나',
   h1:'세상이 왜 이렇게 흘러가는지,<br>매일 한 편의 이야기로',
   lead:'미국 장이 끝나면 금리, 달러, 원자재, 인구, 정책 이야기를 하나로 엮어서 보내드려요. 어려운 용어는 쉽게 풀어 드려요.',
   p1:'📮 매일 저녁 6시쯤(미국 서부 시간) 메일로 도착해요', p3:'✉️ 언제든 한 번에 그만 받을 수 있어요', p4:'📊 매일 130개가 넘는 경제 지표·시장 데이터와 그날의 주요 뉴스를 읽고 써요',
-  homeTitle:'매일 저녁, 앞으로 3개월 경제 흐름 브리핑',
+  homeTitle:'세계의 돈은 어디로 흐르나 | 매일 저녁, 앞으로 3개월 경제 브리핑',
   signupTitle:'뉴스레터 구독하기', signupSub:'무료 회원 가입 · 로그인', storyHook:'유튜브 볼수록 헷갈렸다면? <a href="#story">이 브리핑이 다른 점 →</a>',
   agree:'<a href="terms.html" target="_blank">이용약관</a>과 <a href="privacy.html" target="_blank">개인정보 처리방침</a>에 동의하고, 브리핑 메일을 받는 데 동의해요.',
   google:'Google로 계속하기', or:'또는 이메일로', emailLabel:'이메일 주소', sendCode:'인증코드 받기',
@@ -47,11 +47,11 @@ const WF_T = {
   langKicker:'WORLD FLOW · 받는 언어', langSaving:'바꾸는 중이에요…', langDone:'다음 브리핑부터 한국어로 보내드릴게요.', langUndo:'영어(English)로 다시 받기', langAcct:'내 계정에서 다른 설정 보기'
  },
  en: {
-  kicker:'WORLD FLOW · AFTER-THE-BELL BRIEFING',
+  tagline:'Where the world\'s money is moving',
   h1:'Why the world is moving the way it is, one story a day',
   lead:'After the US market closes, we tie rates, the dollar, commodities, demographics and policy into one plain-English story. Jargon explained simply.',
   p1:'📮 Arrives around 6 PM Pacific, every day', p3:'✉️ Unsubscribe anytime in one click', p4:'📊 Built from 130+ economic indicators and market data points, plus the day\'s top news',
-  homeTitle:'Where the economy is heading next, every evening',
+  homeTitle:'Where the world\'s money is moving | Daily economic briefing',
   signupTitle:'Subscribe to the newsletter', signupSub:'Free sign-up · Log in', storyHook:'Tired of conflicting takes? <a href="#story">How this is different →</a>',
   agree:'I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a> and to receive the briefing by email.',
   google:'Continue with Google', or:'or with email', emailLabel:'Email address', sendCode:'Send me a code',
